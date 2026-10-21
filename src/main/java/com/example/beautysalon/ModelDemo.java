@@ -44,7 +44,6 @@ public class ModelDemo {
         Appointment appointment = new Appointment(
                 1L,
                 LocalDateTime.of(2026, 10, 15, 14, 30),
-                "Запись на маникюр",
                 "Первое посещение",
                 "Запланирована",
                 client,
@@ -216,7 +215,6 @@ public class ModelDemo {
         Appointment secondAppointment = new Appointment(
                 2L,
                 LocalDateTime.of(2026, 10, 16, 11, 0),
-                "Запись на маникюр",
                 "Повторное посещение",
                 "Запланирована",
                 client,
@@ -368,7 +366,6 @@ public class ModelDemo {
         Appointment invalidAppointment = new Appointment(
                 3L,
                 LocalDateTime.of(2026, 10, 17, 12, 0),
-                "Запись на маникюр",
                 "",
                 "Запланирована",
                 unknownClient,

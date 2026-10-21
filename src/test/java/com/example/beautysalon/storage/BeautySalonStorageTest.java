@@ -55,7 +55,6 @@ class BeautySalonStorageTest {
         appointment = new Appointment(
                 1L,
                 LocalDateTime.of(2026, 10, 15, 14, 30),
-                "Запись на маникюр",
                 "Первое посещение",
                 "Запланирована",
                 client,

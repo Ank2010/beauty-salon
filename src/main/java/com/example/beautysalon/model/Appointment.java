@@ -1,3 +1,4 @@
+
 package com.example.beautysalon.model;
 
 import java.time.LocalDateTime;
@@ -6,7 +7,6 @@ public class Appointment {
 
     private Long id;
     private LocalDateTime appointmentDate;
-    private String title;
     private String comment;
     private String status;
 
@@ -16,7 +16,6 @@ public class Appointment {
 
     public Appointment(Long id,
                        LocalDateTime appointmentDate,
-                       String title,
                        String comment,
                        String status,
                        Client client,
@@ -25,7 +24,6 @@ public class Appointment {
 
         this.id = id;
         this.appointmentDate = appointmentDate;
-        this.title = title;
         this.comment = comment;
         this.status = status;
         this.client = client;
@@ -39,10 +37,6 @@ public class Appointment {
 
     public LocalDateTime getAppointmentDate() {
         return appointmentDate;
-    }
-
-    public String getTitle() {
-        return title;
     }
 
     public String getComment() {
@@ -67,10 +61,6 @@ public class Appointment {
 
     public void setAppointmentDate(LocalDateTime appointmentDate) {
         this.appointmentDate = appointmentDate;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
     }
 
     public void setComment(String comment) {
@@ -98,7 +88,6 @@ public class Appointment {
         return "Appointment{" +
                 "id=" + id +
                 ", appointmentDate=" + appointmentDate +
-                ", title='" + title + '\'' +
                 ", comment='" + comment + '\'' +
                 ", status='" + status + '\'' +
                 ", client=" + client.getName() +
@@ -107,3 +96,4 @@ public class Appointment {
                 '}';
     }
 }
+
