@@ -21,4 +21,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Integer> {
 
     boolean existsByAppointmentIdAndIdNot(
             Integer appointmentId, Integer id);
+
+    @EntityGraph(attributePaths = "appointment")
+    List<Payment> findByAppointmentClientPhone(String phone);
 }

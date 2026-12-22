@@ -1,5 +1,8 @@
 package com.example.beautysalon.controller;
 
+import com.example.beautysalon.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import com.example.beautysalon.dto.EmployeeDto;
 import com.example.beautysalon.model.Employee;
 import com.example.beautysalon.model.EmployeeStatus;
@@ -50,5 +53,12 @@ public class EmployeeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer id) {
         service.delete(id);
+    }
+
+    @GetMapping("/me")
+    public EmployeeDto findMe(
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        return toDto(service.findById(user.getEmployeeId()));
     }
 }

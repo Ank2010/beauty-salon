@@ -1,5 +1,6 @@
 package com.example.beautysalon.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.example.beautysalon.model.Payment;
 import com.example.beautysalon.repository.PaymentRepository;
 import com.example.beautysalon.exception.*;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class PaymentService {
 
     private final PaymentRepository repository;
@@ -57,7 +59,9 @@ public class PaymentService {
             );
         }
 
-        return repository.save(item);
+        Payment saved = repository.save(item);
+        log.info("Создание: оплату — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -91,7 +95,9 @@ public class PaymentService {
 
         existing.setAppointment(updated.getAppointment());
 
-        return repository.save(existing);
+        Payment saved = repository.save(existing);
+        log.info("Изменение: оплату — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -105,5 +111,10 @@ public class PaymentService {
         }
 
         repository.deleteById(id);
+        log.info("Удаление: оплату — операция выполнена в сервисе");
+    }
+
+    public List<Payment> findByClient(String phone) {
+        return repository.findByAppointmentClientPhone(phone);
     }
 }

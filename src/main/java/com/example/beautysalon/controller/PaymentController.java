@@ -1,5 +1,8 @@
 package com.example.beautysalon.controller;
 
+import com.example.beautysalon.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import com.example.beautysalon.exception.InvalidDataException;
 import com.example.beautysalon.exception.ResourceNotFoundException;
 
@@ -57,5 +60,15 @@ public class PaymentController {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Запись с ID " + id + " не найдена"
                 ));
+    }
+
+    @GetMapping("/my")
+    public List<PaymentDto> findMy(
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        return service.findByClient(user.getClientPhone())
+                .stream()
+                .map(this::toDto)
+                .toList();
     }
 }

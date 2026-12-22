@@ -1,5 +1,6 @@
 package com.example.beautysalon.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.example.beautysalon.model.Service;
 import com.example.beautysalon.repository.ServiceRepository;
 
@@ -15,6 +16,7 @@ import java.util.List;
 
 @org.springframework.stereotype.Service
 @Transactional
+@Slf4j
 public class ServiceService {
 
     private final ServiceRepository repository;
@@ -108,7 +110,9 @@ public class ServiceService {
             );
         }
 
-        return repository.save(service);
+        Service saved = repository.save(service);
+        log.info("Создание: услугу — сохранение выполнено в сервисе");
+        return saved;
     }
 
     public Service update(String name, Service updatedService) {
@@ -126,11 +130,14 @@ public class ServiceService {
         existing.setDuration(updatedService.getDuration());
         existing.setPrice(updatedService.getPrice());
 
-        return repository.save(existing);
+        Service saved = repository.save(existing);
+        log.info("Изменение: услугу — сохранение выполнено в сервисе");
+        return saved;
     }
 
     public void delete(String name) {
         Service existing = findById(name);
         repository.delete(existing);
+        log.info("Удаление: услугу — операция выполнена в сервисе");
     }
 }

@@ -1,5 +1,6 @@
 package com.example.beautysalon.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.example.beautysalon.model.Schedule;
 import com.example.beautysalon.model.ScheduleKey;
 import com.example.beautysalon.repository.ScheduleRepository;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class ScheduleService {
 
     private final ScheduleRepository repository;
@@ -52,7 +54,9 @@ public class ScheduleService {
 
         checkConflict(item, null);
 
-        return repository.save(item);
+        Schedule saved = repository.save(item);
+        log.info("Создание: смену — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -79,7 +83,9 @@ public class ScheduleService {
         existing.setEndTime(candidate.getEndTime());
         existing.setEmployee(candidate.getEmployee());
 
-        return repository.save(existing);
+        Schedule saved = repository.save(existing);
+        log.info("Изменение: смену — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -92,6 +98,7 @@ public class ScheduleService {
         }
 
         repository.deleteById(id);
+        log.info("Удаление: смену — операция выполнена в сервисе");
     }
 
     private void checkConflict(
@@ -135,5 +142,11 @@ public class ScheduleService {
                 );
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Schedule> findByEmployee(Integer employeeNumber) {
+        return repository.findByEmployeeEmployeeNumber(
+                employeeNumber);
     }
 }

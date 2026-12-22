@@ -1,5 +1,8 @@
 package com.example.beautysalon.exception;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
 
 @RestControllerAdvice
+@Slf4j
 public class ApiExceptionHandler {
 
     private ResponseEntity<ErrorDto> buildResponse(
@@ -18,6 +22,12 @@ public class ApiExceptionHandler {
             String error,
             String message,
             String solution) {
+
+        if (status.is5xxServerError()) {
+            log.error("Ошибка API: статус={}, тип={}", status.value(), error);
+        } else {
+            log.warn("Ошибка API: статус={}, тип={}", status.value(), error);
+        }
 
         ErrorDto dto = new ErrorDto(
                 LocalDateTime.now(),
@@ -195,6 +205,18 @@ public class ApiExceptionHandler {
                 "Некорректные сведения об оплате",
                 ex.getMessage(),
                 "Укажите дату и способ оплаты в соответствии со статусом"
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorDto> handleAccessDenied(
+            AccessDeniedException ex) {
+
+        return buildResponse(
+                HttpStatus.FORBIDDEN,
+                "Доступ запрещен",
+                ex.getMessage(),
+                "Выполняйте операции только со своими данными"
         );
     }
 }

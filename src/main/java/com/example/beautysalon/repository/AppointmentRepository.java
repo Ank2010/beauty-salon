@@ -25,4 +25,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
 
     @EntityGraph(attributePaths = {"client", "service", "schedule", "schedule.employee"})
     List<Appointment> findByAppointmentDate(LocalDate appointmentDate);
+
+    @EntityGraph(attributePaths = {"client", "service"})
+    List<Appointment> findByClientPhone(String phone);
+
+    @EntityGraph(attributePaths = {"client", "service"})
+    List<Appointment> findByScheduleEmployeeEmployeeNumber(
+            Integer employeeNumber);
 }

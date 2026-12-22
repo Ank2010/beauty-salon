@@ -1,5 +1,6 @@
 package com.example.beautysalon.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.example.beautysalon.model.Employee;
 import com.example.beautysalon.model.EmployeeStatus;
 import com.example.beautysalon.repository.EmployeeRepository;
@@ -16,6 +17,7 @@ import java.util.Locale;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class EmployeeService {
 
     private final EmployeeRepository repository;
@@ -94,7 +96,9 @@ public class EmployeeService {
             );
         }
 
-        return repository.save(employee);
+        Employee saved = repository.save(employee);
+        log.info("Создание: сотрудника — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -125,12 +129,15 @@ public class EmployeeService {
         existing.setHireDate(updated.getHireDate());
         existing.setStatus(updated.getStatus());
 
-        return repository.save(existing);
+        Employee saved = repository.save(existing);
+        log.info("Изменение: сотрудника — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
     public void delete(Integer id) {
         Employee existing = findById(id);
         repository.delete(existing);
+        log.info("Удаление: сотрудника — операция выполнена в сервисе");
     }
 }

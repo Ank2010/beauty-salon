@@ -1,5 +1,8 @@
 package com.example.beautysalon.controller;
 
+import com.example.beautysalon.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import com.example.beautysalon.exception.InvalidDataException;
 import com.example.beautysalon.exception.ResourceNotFoundException;
 
@@ -59,9 +62,28 @@ public class AppointmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AppointmentDto create(@RequestBody AppointmentDto d) {
-        return toDto(service.create(new Appointment(d.id(), d.appointmentDate(), d.appointmentTime(),
-                d.comment(), d.status(), client(d.clientPhone()), salonService(d.serviceName()), schedule(d))));
+    public AppointmentDto create(
+            @RequestBody AppointmentDto d,
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        String clientPhone = d.clientPhone();
+        AppointmentStatus status = d.status();
+
+        if (user.getClientPhone() != null) {
+            clientPhone = user.getClientPhone();
+            status = AppointmentStatus.UNCONFIRMED;
+        }
+
+        return toDto(service.create(new Appointment(
+                d.id(),
+                d.appointmentDate(),
+                d.appointmentTime(),
+                d.comment(),
+                status,
+                client(clientPhone),
+                salonService(d.serviceName()),
+                schedule(d)
+        )));
     }
 
     @PutMapping("/{id}")
@@ -120,5 +142,39 @@ public class AppointmentController {
                                 + ", дата " + d.appointmentDate()
                                 + ", начало " + d.shiftStartTime()
                 ));
+    }
+
+    @GetMapping("/my")
+    public List<AppointmentDto> findMy(
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        List<Appointment> appointments;
+
+        if (user.getClientPhone() != null) {
+            appointments = repository.findByClientPhone(
+                    user.getClientPhone());
+        } else {
+            appointments =
+                    repository.findByScheduleEmployeeEmployeeNumber(
+                            user.getEmployeeId());
+        }
+
+        return appointments.stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public AppointmentDto cancel(
+            @PathVariable Integer id,
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        return toDto(service.cancel(id, user.getClientPhone()));
+    }
+
+    @PatchMapping("/{id}/confirm")
+    public AppointmentDto confirm(@PathVariable Integer id) {
+
+        return toDto(service.confirm(id));
     }
 }

@@ -1,5 +1,8 @@
 package com.example.beautysalon.controller;
 
+import com.example.beautysalon.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import com.example.beautysalon.exception.InvalidDataException;
 import com.example.beautysalon.exception.ResourceNotFoundException;
 
@@ -59,5 +62,15 @@ public class ScheduleController {
                         "Сотрудник с табельным номером "
                                 + id + " не найден"
                 ));
+    }
+
+    @GetMapping("/my")
+    public List<ScheduleDto> findMy(
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        return service.findByEmployee(user.getEmployeeId())
+                .stream()
+                .map(this::toDto)
+                .toList();
     }
 }

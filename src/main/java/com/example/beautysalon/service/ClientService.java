@@ -1,5 +1,6 @@
 package com.example.beautysalon.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.example.beautysalon.model.Client;
 import com.example.beautysalon.repository.ClientRepository;
 import com.example.beautysalon.exception.ResourceNotFoundException;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class ClientService {
 
     private final ClientRepository repository;
@@ -57,7 +59,9 @@ public class ClientService {
             );
         }
 
-        return repository.save(item);
+        Client saved = repository.save(item);
+        log.info("Создание: клиента — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -87,7 +91,9 @@ public class ClientService {
         existing.setEmail(updated.getEmail());
         existing.setRegistrationDate(updated.getRegistrationDate());
 
-        return repository.save(existing);
+        Client saved = repository.save(existing);
+        log.info("Изменение: клиента — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -101,5 +107,6 @@ public class ClientService {
         }
 
         repository.deleteById(id);
+        log.info("Удаление: клиента — операция выполнена в сервисе");
     }
 }

@@ -1,4 +1,8 @@
 package com.example.beautysalon.controller;
+
+import com.example.beautysalon.security.CustomUserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import com.example.beautysalon.dto.ClientDto;
 import com.example.beautysalon.service.ClientService;
 import com.example.beautysalon.model.*;
@@ -41,6 +45,13 @@ public class ClientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String phone) {
         service.delete(phone);
+    }
+
+    @GetMapping("/me")
+    public ClientDto findMe(
+            @AuthenticationPrincipal CustomUserDetails user) {
+
+        return toDto(service.findById(user.getClientPhone()));
     }
     
 }

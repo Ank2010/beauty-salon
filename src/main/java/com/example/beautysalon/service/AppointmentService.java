@@ -1,5 +1,10 @@
 package com.example.beautysalon.service;
 
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.security.access.AccessDeniedException;
+
 import com.example.beautysalon.model.Appointment;
 import com.example.beautysalon.model.AppointmentStatus;
 import com.example.beautysalon.model.Schedule;
@@ -12,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 public class AppointmentService {
@@ -52,7 +58,13 @@ public class AppointmentService {
         checkShift(item);
         checkConflict(item, null);
 
-        return repository.save(item);
+        Appointment saved = repository.save(item);
+
+        log.info("Создана запись: id={}, статус={}",
+                saved.getId(),
+                saved.getStatus());
+
+        return saved;
     }
 
     @Transactional
@@ -80,7 +92,9 @@ public class AppointmentService {
                 updated.getSchedule()
         );
 
-        return repository.save(existing);
+        Appointment saved = repository.save(existing);
+        log.info("Изменение: запись — сохранение выполнено в сервисе");
+        return saved;
     }
 
     @Transactional
@@ -94,6 +108,7 @@ public class AppointmentService {
         }
 
         repository.deleteById(id);
+        log.info("Удаление: запись — операция выполнена в сервисе");
     }
 
     private void checkShift(Appointment item) {
@@ -217,5 +232,61 @@ public class AppointmentService {
                 );
             }
         }
+    }
+
+    @Transactional
+    public Appointment cancel(Integer id, String clientPhone) {
+
+        Appointment appointment = findById(id);
+
+        if (clientPhone != null &&
+                !clientPhone.equals(
+                        appointment.getClient().getPhone())) {
+
+            log.warn("Попытка отменить чужую запись: id={}", id);
+            throw new AccessDeniedException(
+                    "Нельзя отменить чужую запись"
+            );
+        }
+
+        if (appointment.getStatus() != AppointmentStatus.UNCONFIRMED
+                && appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+
+            throw new BusinessLogicException(
+                    "Эту запись нельзя отменить"
+            );
+        }
+
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+
+        Appointment saved = repository.save(appointment);
+
+        log.info("Отменена запись: id={}", id);
+
+        return saved;
+    }
+
+    @Transactional
+    public Appointment confirm(Integer id) {
+
+        Appointment appointment = findById(id);
+
+        if (appointment.getStatus() != AppointmentStatus.UNCONFIRMED) {
+
+            throw new BusinessLogicException(
+                    "Подтвердить можно только неподтвержденную запись"
+            );
+        }
+
+        checkShift(appointment);
+        checkConflict(appointment, id);
+
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+
+        Appointment saved = repository.save(appointment);
+
+        log.info("Подтверждена запись: id={}", id);
+
+        return saved;
     }
 }

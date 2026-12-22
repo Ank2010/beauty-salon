@@ -23,4 +23,9 @@ public interface ScheduleRepository
 
     @EntityGraph(attributePaths = "employee")
     List<Schedule> findByKeyWorkDate(LocalDate workDate);
+
+    @EntityGraph(attributePaths = "employee")
+    List<Schedule> findByEmployeeEmployeeNumber(
+            Integer employeeNumber);
+
 }
