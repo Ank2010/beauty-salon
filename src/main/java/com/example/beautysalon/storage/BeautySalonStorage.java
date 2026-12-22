@@ -28,11 +28,11 @@ public class BeautySalonStorage
 
 
     private final Map<String, Client> clients = new HashMap<>();
-    private final Map<Long, Employee> employees = new HashMap<>();
+    private final Map<Integer, Employee> employees = new HashMap<>();
     private final Map<String, Service> services = new HashMap<>();
-    private final Map<Long, Appointment> appointments = new HashMap<>();
+    private final Map<Integer, Appointment> appointments = new HashMap<>();
     private final Map<ScheduleKey, Schedule> schedules = new HashMap<>();
-    private final Map<Long, Payment> payments = new HashMap<>();
+    private final Map<Integer, Payment> payments = new HashMap<>();
 
     @Override
     public void addClient(Client client) {
@@ -102,7 +102,7 @@ public class BeautySalonStorage
             );
         }
 
-        Long number = employee.getEmployeeNumber();
+        Integer number = employee.getEmployeeNumber();
 
         if (number == null) {
             throw new IllegalArgumentException(
@@ -120,12 +120,12 @@ public class BeautySalonStorage
     }
 
     @Override
-    public Employee findEmployeeByNumber(Long number) {
+    public Employee findEmployeeByNumber(Integer number) {
         return employees.get(number);
     }
 
     @Override
-    public boolean removeEmployee(Long number) {
+    public boolean removeEmployee(Integer number) {
 
         Employee employee = employees.get(number);
 
@@ -142,6 +142,10 @@ public class BeautySalonStorage
             }
         }
 
+        for (Schedule schedule : schedules.values()) {
+            if (schedule.getEmployee() == employee)
+                throw new IllegalStateException("Нельзя удалить сотрудника: у него есть смены");
+        }
         employees.remove(number);
 
         return true;
@@ -220,7 +224,7 @@ public class BeautySalonStorage
             );
         }
 
-        Long id = appointment.getId();
+        Integer id = appointment.getId();
 
         if (id == null) {
             throw new IllegalArgumentException(
@@ -264,16 +268,35 @@ public class BeautySalonStorage
             );
         }
 
+        Schedule schedule = appointment.getSchedule();
+        if (schedule == null || schedules.get(schedule.getKey()) != schedule) {
+            throw new IllegalArgumentException("Смена записи не зарегистрирована");
+        }
+        if (appointment.getAppointmentTime().isBefore(schedule.getStartTime())
+                || appointment.getAppointmentTime().plusMinutes(service.getDuration()).isAfter(schedule.getEndTime())) {
+            throw new IllegalArgumentException("Услуга не помещается в смену");
+        }
+        for (Appointment existing : appointments.values()) {
+            if (existing.getSchedule().getKey().equals(schedule.getKey())
+                    && existing.getStatus() != com.example.beautysalon.model.AppointmentStatus.CANCELLED
+                    && appointment.getStatus() != com.example.beautysalon.model.AppointmentStatus.CANCELLED) {
+                boolean overlap = existing.getAppointmentTime().isBefore(
+                        appointment.getAppointmentTime().plusMinutes(service.getDuration()))
+                        && appointment.getAppointmentTime().isBefore(
+                        existing.getAppointmentTime().plusMinutes(existing.getService().getDuration()));
+                if (overlap) throw new IllegalArgumentException("Время записи уже занято");
+            }
+        }
         appointments.put(id, appointment);
     }
 
     @Override
-    public Appointment findAppointmentById(Long id) {
+    public Appointment findAppointmentById(Integer id) {
         return appointments.get(id);
     }
 
     @Override
-    public boolean removeAppointment(Long id) {
+    public boolean removeAppointment(Integer id) {
 
         Appointment appointment = appointments.get(id);
 
@@ -309,7 +332,7 @@ public class BeautySalonStorage
             );
         }
 
-        if (schedule.getWorkstationNumber() == null
+        if (schedule.getWorkplaceId() == null
                 || schedule.getWorkDate() == null
                 || schedule.getStartTime() == null) {
             throw new IllegalArgumentException(
@@ -317,11 +340,7 @@ public class BeautySalonStorage
             );
         }
 
-        ScheduleKey key = new ScheduleKey(
-                schedule.getWorkstationNumber(),
-                schedule.getWorkDate(),
-                schedule.getStartTime()
-        );
+        ScheduleKey key = schedule.getKey();
 
         if (schedules.containsKey(key)) {
             throw new IllegalArgumentException(
@@ -329,6 +348,18 @@ public class BeautySalonStorage
             );
         }
 
+        if (employees.get(schedule.getEmployee().getEmployeeNumber()) != schedule.getEmployee()) {
+            throw new IllegalArgumentException("Сотрудник смены не зарегистрирован");
+        }
+        for (Schedule existing : schedules.values()) {
+            if (!existing.getWorkDate().equals(schedule.getWorkDate())) continue;
+            boolean overlaps = existing.getStartTime().isBefore(schedule.getEndTime())
+                    && schedule.getStartTime().isBefore(existing.getEndTime());
+            if (overlaps && (existing.getWorkplaceId().equals(schedule.getWorkplaceId())
+                    || existing.getEmployee() == schedule.getEmployee())) {
+                throw new IllegalArgumentException("Пересечение смен сотрудника или рабочего места");
+            }
+        }
         schedules.put(key, schedule);
     }
 
@@ -339,6 +370,12 @@ public class BeautySalonStorage
 
     @Override
     public boolean removeSchedule(ScheduleKey key) {
+        Schedule schedule = schedules.get(key);
+        if (schedule == null) return false;
+        for (Appointment appointment : appointments.values()) {
+            if (appointment.getSchedule() == schedule)
+                throw new IllegalStateException("Нельзя удалить смену: на неё есть записи");
+        }
         return schedules.remove(key) != null;
     }
 
@@ -356,7 +393,7 @@ public class BeautySalonStorage
             );
         }
 
-        Long id = payment.getId();
+        Integer id = payment.getId();
 
         if (id == null) {
             throw new IllegalArgumentException(
@@ -399,12 +436,12 @@ public class BeautySalonStorage
     }
 
     @Override
-    public Payment findPaymentById(Long id) {
+    public Payment findPaymentById(Integer id) {
         return payments.get(id);
     }
 
     @Override
-    public boolean removePayment(Long id) {
+    public boolean removePayment(Integer id) {
         return payments.remove(id) != null;
     }
 

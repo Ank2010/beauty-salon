@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+
 import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,18 +30,18 @@ class BeautySalonStorageTest {
         storage = new BeautySalonStorage();
 
         client = new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991234567",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 14)
         );
 
         employee = new Employee(
-                101L,
-                "Мария Петрова",
+                101,
+                "Мария", "Петрова", null,
                 "+79991112233",
                 "Мастер маникюра",
-                LocalDate.of(2024, 5, 15)
+                LocalDate.of(2024, 5, 15), EmployeeStatus.WORKING
         );
 
         service = new Service(
@@ -52,31 +52,25 @@ class BeautySalonStorageTest {
                 new BigDecimal("1500.00")
         );
 
-        appointment = new Appointment(
-                1L,
-                LocalDateTime.of(2026, 10, 15, 14, 30),
-                "Первое посещение",
-                "Запланирована",
-                client,
-                employee,
-                service
-        );
+
 
         schedule = new Schedule(
-                2,
-                LocalDate.of(2026, 10, 15),
-                LocalTime.of(9, 0),
-                LocalTime.of(18, 0),
-                "Рабочий день",
-                employee
+                2, LocalDate.of(2026, 10, 15), LocalTime.of(9, 0),
+                LocalTime.of(18, 0), employee
+        );
+
+        appointment = new Appointment(
+                1, LocalDate.of(2026, 10, 15), LocalTime.of(14, 30),
+                "Первое посещение", AppointmentStatus.UNCONFIRMED,
+                client, service, schedule
         );
 
         payment = new Payment(
-                1L,
+                1,
                 new BigDecimal("1500.00"),
                 LocalDate.of(2026, 10, 15),
-                "Банковская карта",
-                "Оплачено",
+                PaymentMethod.BANK_CARD,
+                PaymentStatus.PAID,
                 appointment
         );
     }
@@ -85,6 +79,7 @@ class BeautySalonStorageTest {
         storage.addClient(client);
         storage.addEmployee(employee);
         storage.addService(service);
+        storage.addSchedule(schedule);
     }
 
     private void addAppointment() {
@@ -173,7 +168,7 @@ class BeautySalonStorageTest {
 
         assertSame(
                 employee,
-                storage.findEmployeeByNumber(101L)
+                storage.findEmployeeByNumber(101)
         );
     }
 
@@ -181,9 +176,9 @@ class BeautySalonStorageTest {
     void shouldRemoveEmployee() {
         storage.addEmployee(employee);
 
-        assertTrue(storage.removeEmployee(101L));
+        assertTrue(storage.removeEmployee(101));
 
-        assertNull(storage.findEmployeeByNumber(101L));
+        assertNull(storage.findEmployeeByNumber(101));
     }
 
     @Test
@@ -202,12 +197,12 @@ class BeautySalonStorageTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> storage.removeEmployee(101L)
+                () -> storage.removeEmployee(101)
         );
 
         assertSame(
                 employee,
-                storage.findEmployeeByNumber(101L)
+                storage.findEmployeeByNumber(101)
         );
     }
 
@@ -283,7 +278,7 @@ class BeautySalonStorageTest {
 
         assertSame(
                 appointment,
-                storage.findAppointmentById(1L)
+                storage.findAppointmentById(1)
         );
     }
 
@@ -291,9 +286,9 @@ class BeautySalonStorageTest {
     void shouldRemoveAppointmentWithoutPayment() {
         addAppointment();
 
-        assertTrue(storage.removeAppointment(1L));
+        assertTrue(storage.removeAppointment(1));
 
-        assertNull(storage.findAppointmentById(1L));
+        assertNull(storage.findAppointmentById(1));
     }
 
     @Test
@@ -324,12 +319,12 @@ class BeautySalonStorageTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> storage.removeAppointment(1L)
+                () -> storage.removeAppointment(1)
         );
 
         assertSame(
                 appointment,
-                storage.findAppointmentById(1L)
+                storage.findAppointmentById(1)
         );
     }
 
@@ -403,7 +398,7 @@ class BeautySalonStorageTest {
 
         assertSame(
                 payment,
-                storage.findPaymentById(1L)
+                storage.findPaymentById(1)
         );
     }
 
@@ -412,9 +407,9 @@ class BeautySalonStorageTest {
         addAppointment();
         storage.addPayment(payment);
 
-        assertTrue(storage.removePayment(1L));
+        assertTrue(storage.removePayment(1));
 
-        assertNull(storage.findPaymentById(1L));
+        assertNull(storage.findPaymentById(1));
     }
 
     @Test
@@ -434,11 +429,11 @@ class BeautySalonStorageTest {
         storage.addPayment(payment);
 
         Payment secondPayment = new Payment(
-                2L,
+                2,
                 new BigDecimal("1500.00"),
                 LocalDate.of(2026, 10, 15),
-                "Наличные",
-                "Оплачено",
+                PaymentMethod.CASH,
+                PaymentStatus.PAID,
                 appointment
         );
 

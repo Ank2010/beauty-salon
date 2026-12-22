@@ -7,9 +7,9 @@ public interface EmployeeStorage {
 
     void addEmployee(Employee employee);
 
-    Employee findEmployeeByNumber(Long number);
+    Employee findEmployeeByNumber(Integer number);
 
-    boolean removeEmployee(Long number);
+    boolean removeEmployee(Integer number);
 
     List<Employee> getAllEmployees();
 }

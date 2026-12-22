@@ -7,9 +7,9 @@ public interface PaymentStorage {
 
     void addPayment(Payment payment);
 
-    Payment findPaymentById(Long id);
+    Payment findPaymentById(Integer id);
 
-    boolean removePayment(Long id);
+    boolean removePayment(Integer id);
 
     List<Payment> getAllPayments();
 }

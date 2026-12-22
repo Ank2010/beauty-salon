@@ -16,14 +16,14 @@ public class ParallelProcessingDemo {
         BeautySalonStorage storage = new BeautySalonStorage();
 
         storage.addClient(new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991234567",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 14)
         ));
 
         storage.addClient(new Client(
-                "Ольга Смирнова",
+                "Ольга", "Смирнова", null,
                 "+79997654321",
                 "olga@mail.ru",
                 LocalDate.of(2026, 10, 14)

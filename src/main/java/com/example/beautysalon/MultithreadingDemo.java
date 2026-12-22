@@ -22,28 +22,28 @@ public class MultithreadingDemo {
 
 
         storage.addClient(new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991111111",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 1)
         ));
 
         storage.addClient(new Client(
-                "Мария Петрова",
+                "Мария", "Петрова", null,
                 "+79992222222",
                 "maria@mail.ru",
                 LocalDate.of(2026, 10, 2)
         ));
 
         storage.addClient(new Client(
-                "Ольга Смирнова",
+                "Ольга", "Смирнова", null,
                 "+79993333333",
                 "olga@mail.ru",
                 LocalDate.of(2026, 10, 3)
         ));
 
         storage.addClient(new Client(
-                "Елена Соколова",
+                "Елена", "Соколова", null,
                 "+79994444444",
                 "elena@mail.ru",
                 LocalDate.of(2026, 10, 4)

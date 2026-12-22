@@ -24,7 +24,7 @@ public class SalonService {
         storage.addEmployee(employee);
     }
 
-    public void removeEmployee(User user, Long employeeNumber) {
+    public void removeEmployee(User user, Integer employeeNumber) {
         accessManager.requireAdmin(user);
         storage.removeEmployee(employeeNumber);
     }

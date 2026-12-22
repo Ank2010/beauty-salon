@@ -33,23 +33,23 @@ class SalonServiceTest {
         );
 
         admin = new Admin(
-                "Елена Смирнова",
+                "Елена", "Смирнова", null,
                 "+79995556677"
         );
 
         client = new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991234567",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 14)
         );
 
         employee = new Employee(
-                101L,
-                "Мария Петрова",
+                101,
+                "Мария", "Петрова", null,
                 "+79991112233",
                 "Мастер маникюра",
-                LocalDate.of(2024, 5, 15)
+                LocalDate.of(2024, 5, 15), EmployeeStatus.WORKING
         );
 
         service = new Service(
@@ -67,7 +67,7 @@ class SalonServiceTest {
 
         assertSame(
                 employee,
-                storage.findEmployeeByNumber(101L)
+                storage.findEmployeeByNumber(101)
         );
     }
 
@@ -79,16 +79,16 @@ class SalonServiceTest {
                 () -> salonService.addEmployee(client, employee)
         );
 
-        assertNull(storage.findEmployeeByNumber(101L));
+        assertNull(storage.findEmployeeByNumber(101));
     }
 
     @Test
     void adminCanRemoveEmployee() {
         salonService.addEmployee(admin, employee);
 
-        salonService.removeEmployee(admin, 101L);
+        salonService.removeEmployee(admin, 101);
 
-        assertNull(storage.findEmployeeByNumber(101L));
+        assertNull(storage.findEmployeeByNumber(101));
     }
 
     @Test
@@ -97,12 +97,12 @@ class SalonServiceTest {
 
         assertThrows(
                 SecurityException.class,
-                () -> salonService.removeEmployee(client, 101L)
+                () -> salonService.removeEmployee(client, 101)
         );
 
         assertSame(
                 employee,
-                storage.findEmployeeByNumber(101L)
+                storage.findEmployeeByNumber(101)
         );
     }
 

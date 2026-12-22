@@ -19,24 +19,23 @@ public class SalonServiceDemo {
                 new SalonService(storage, accessManager);
 
         Admin admin = new Admin(
-                "Елена Смирнова",
+                "Елена", "Смирнова", null,
                 "+79995556677"
         );
 
         Client client = new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991234567",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 14)
         );
 
         Employee employee = new Employee(
-                101L,
-                "Мария Петрова",
+                101,
+                "Мария", "Петрова", null,
                 "+79991112233",
                 "Мастер маникюра",
-                LocalDate.of(2024, 5, 15)
-        );
+                LocalDate.of(2024, 5, 15), EmployeeStatus.WORKING);
 
         Service service = new Service(
                 "Маникюр с покрытием",
@@ -62,7 +61,7 @@ public class SalonServiceDemo {
         );
 
         try {
-            salonService.removeEmployee(client, 101L);
+            salonService.removeEmployee(client, 101);
         } catch (SecurityException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
@@ -71,7 +70,7 @@ public class SalonServiceDemo {
 
         System.out.println(
                 "Сотрудник после попытки удаления: "
-                        + storage.findEmployeeByNumber(101L)
+                        + storage.findEmployeeByNumber(101)
         );
     }
 }

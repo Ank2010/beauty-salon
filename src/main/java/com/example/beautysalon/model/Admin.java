@@ -1,8 +1,8 @@
 package com.example.beautysalon.model;
 
+// Администратор нужен для проверки прав, отдельной таблицы в ER-модели нет.
 public class Admin extends User {
-
-    public Admin(String name, String phone) {
-        super(name, phone, UserRole.ADMIN);
+    public Admin(String firstName, String lastName, String patronymic, String phone) {
+        super(firstName, lastName, patronymic, phone, UserRole.ADMIN);
     }
 }

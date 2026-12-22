@@ -1,51 +1,69 @@
+
 package com.example.beautysalon.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@Entity
+@Table(name = "schedules")
 public class Schedule {
 
-    private Integer workstationNumber;
-    private LocalDate workDate;
-    private LocalTime startTime;
-    private LocalTime endTime;
-    private String workdayStatus;
+    @EmbeddedId
+    private ScheduleKey key;
 
+    @Column(name = "end_time", nullable = false)
+    private LocalTime endTime;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    public Schedule(Integer workstationNumber,
-                    LocalDate workDate,
-                    LocalTime startTime,
-                    LocalTime endTime,
-                    String workdayStatus,
+    protected Schedule() {
+        // Конструктор для JPA
+    }
+
+    public Schedule(Integer workplaceId, LocalDate workDate,
+                    LocalTime startTime, LocalTime endTime,
                     Employee employee) {
 
-        this.workstationNumber = workstationNumber;
-        this.workDate = workDate;
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.workdayStatus = workdayStatus;
-        this.employee = employee;
+        this.key = new ScheduleKey(
+                workplaceId, workDate, startTime
+        );
+
+        setEndTime(endTime);
+        setEmployee(employee);
     }
 
-    public Integer getWorkstationNumber() {
-        return workstationNumber;
+    public ScheduleKey getKey() {
+        return key;
     }
 
+    @Transient
+    public Integer getWorkplaceId() {
+        return key.getWorkplaceId();
+    }
+
+    @Transient
     public LocalDate getWorkDate() {
-        return workDate;
+        return key.getWorkDate();
     }
 
+    @Transient
     public LocalTime getStartTime() {
-        return startTime;
+        return key.getStartTime();
     }
 
     public LocalTime getEndTime() {
         return endTime;
-    }
-
-    public String getWorkdayStatus() {
-        return workdayStatus;
     }
 
     public Employee getEmployee() {
@@ -53,26 +71,22 @@ public class Schedule {
     }
 
     public void setEndTime(LocalTime endTime) {
+        if (endTime == null || !endTime.isAfter(getStartTime())) {
+            throw new IllegalArgumentException(
+                    "Конец смены должен быть позже начала"
+            );
+        }
+
         this.endTime = endTime;
     }
 
-    public void setWorkdayStatus(String workdayStatus) {
-        this.workdayStatus = workdayStatus;
-    }
-
     public void setEmployee(Employee employee) {
-        this.employee = employee;
-    }
+        if (employee == null) {
+            throw new IllegalArgumentException(
+                    "Сотрудник обязателен"
+            );
+        }
 
-    @Override
-    public String toString() {
-        return "Schedule{" +
-                "workstationNumber=" + workstationNumber +
-                ", workDate=" + workDate +
-                ", startTime=" + startTime +
-                ", endTime=" + endTime +
-                ", workdayStatus='" + workdayStatus + '\'' +
-                ", employee=" + employee.getName() +
-                '}';
+        this.employee = employee;
     }
 }

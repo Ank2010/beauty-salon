@@ -10,20 +10,19 @@ public class AccessDemo {
     public static void main(String[] args) {
 
         Admin admin = new Admin(
-                "Елена Смирнова",
+                "Елена", "Смирнова", null,
                 "+79995556677"
         );
 
         Employee employee = new Employee(
-                101L,
-                "Мария Петрова",
+                101,
+                "Мария", "Петрова", null,
                 "+79991112233",
                 "Мастер маникюра",
-                LocalDate.of(2024, 5, 15)
-        );
+                LocalDate.of(2024, 5, 15), EmployeeStatus.WORKING);
 
         Client client = new Client(
-                "Анна Иванова",
+                "Анна", "Иванова", null,
                 "+79991234567",
                 "anna@mail.ru",
                 LocalDate.of(2026, 10, 14)

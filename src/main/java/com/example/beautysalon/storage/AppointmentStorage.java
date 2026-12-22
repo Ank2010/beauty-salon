@@ -7,9 +7,9 @@ public interface AppointmentStorage {
 
     void addAppointment(Appointment appointment);
 
-    Appointment findAppointmentById(Long id);
+    Appointment findAppointmentById(Integer id);
 
-    boolean removeAppointment(Long id);
+    boolean removeAppointment(Integer id);
 
     List<Appointment> getAllAppointments();
 }
