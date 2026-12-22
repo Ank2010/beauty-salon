@@ -1,5 +1,7 @@
 package com.example.beautysalon.repository;
 
+import java.time.LocalDate;
+
 import com.example.beautysalon.model.Appointment;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -20,4 +22,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     @Override
     @EntityGraph(attributePaths = {"client", "service"})
     Optional<Appointment> findById(Integer id);
+
+    @EntityGraph(attributePaths = {"client", "service", "schedule", "schedule.employee"})
+    List<Appointment> findByAppointmentDate(LocalDate appointmentDate);
 }

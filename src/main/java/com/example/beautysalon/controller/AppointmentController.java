@@ -1,5 +1,8 @@
 package com.example.beautysalon.controller;
 
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.ResourceNotFoundException;
+
 import com.example.beautysalon.dto.AppointmentDto;
 import com.example.beautysalon.model.*;
 import com.example.beautysalon.repository.*;
@@ -9,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/appointments")
@@ -75,19 +77,48 @@ public class AppointmentController {
     }
 
     private Client client(String phone) {
-        if (phone == null) throw new IllegalArgumentException("clientPhone обязателен");
-        return clients.findById(phone).orElseThrow(() -> new NoSuchElementException("Клиент не найден: " + phone));
+
+        if (phone == null || phone.isBlank()) {
+            throw new InvalidDataException(
+                    "Номер телефона клиента обязателен"
+            );
+        }
+
+        return clients.findById(phone)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Клиент с номером " + phone + " не найден"
+                ));
     }
 
-    private com.example.beautysalon.model.Service salonService(String name) {
-        if (name == null) throw new IllegalArgumentException("serviceName обязателен");
-        return services.findById(name).orElseThrow(() -> new NoSuchElementException("Услуга не найдена: " + name));
+    private com.example.beautysalon.model.Service salonService(
+            String name) {
+
+        if (name == null || name.isBlank()) {
+            throw new InvalidDataException(
+                    "Название услуги обязательно"
+            );
+        }
+
+        return services.findById(name)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Услуга " + name + " не найдена"
+                ));
     }
 
     private Schedule schedule(AppointmentDto d) {
-        if (d.workplaceId() == null || d.appointmentDate() == null || d.shiftStartTime() == null)
-            throw new IllegalArgumentException("Ключ смены обязателен");
-        return schedules.findById(new ScheduleKey(d.workplaceId(), d.appointmentDate(), d.shiftStartTime()))
-                .orElseThrow(() -> new NoSuchElementException("Смена не найдена"));
+
+        ScheduleKey key = new ScheduleKey(
+                d.workplaceId(),
+                d.appointmentDate(),
+                d.shiftStartTime()
+        );
+
+        return schedules.findById(key)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Рабочая смена не найдена: место "
+                                + d.workplaceId()
+                                + ", дата " + d.appointmentDate()
+                                + ", начало " + d.shiftStartTime()
+                ));
     }
 }

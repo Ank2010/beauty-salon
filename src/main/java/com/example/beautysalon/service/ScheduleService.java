@@ -1,16 +1,19 @@
 package com.example.beautysalon.service;
 
 import com.example.beautysalon.model.Schedule;
+import com.example.beautysalon.model.ScheduleKey;
 import com.example.beautysalon.repository.ScheduleRepository;
+import com.example.beautysalon.exception.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
-import java.util.NoSuchElementException;
-import com.example.beautysalon.model.ScheduleKey;
 
 @Service
 @Transactional(readOnly = true)
 public class ScheduleService {
+
     private final ScheduleRepository repository;
 
     public ScheduleService(ScheduleRepository repository) {
@@ -22,31 +25,115 @@ public class ScheduleService {
     }
 
     public Schedule findById(ScheduleKey id) {
+
         return repository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Schedule: объект не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Рабочая смена не найдена: место "
+                                + id.getWorkplaceId()
+                                + ", дата " + id.getWorkDate()
+                                + ", начало " + id.getStartTime()
+                ));
     }
 
     @Transactional
     public Schedule create(Schedule item) {
-        if (item == null) throw new IllegalArgumentException("Объект обязателен");
-        if (repository.existsById(item.getKey()))
-            throw new IllegalArgumentException("Объект с таким ключом уже существует");
+
+        if (item == null) {
+            throw new InvalidDataException(
+                    "Не переданы данные рабочей смены"
+            );
+        }
+
+        if (repository.existsById(item.getKey())) {
+            throw new ResourceAlreadyExistsException(
+                    "Рабочая смена с таким ключом уже существует"
+            );
+        }
+
+        checkConflict(item, null);
+
         return repository.save(item);
     }
 
     @Transactional
     public Schedule update(ScheduleKey id, Schedule updated) {
-        if (updated == null) throw new IllegalArgumentException("Объект обязателен");
+
+        if (updated == null) {
+            throw new InvalidDataException(
+                    "Не переданы новые данные рабочей смены"
+            );
+        }
+
         Schedule existing = findById(id);
-        existing.setEndTime(updated.getEndTime());
-        existing.setEmployee(updated.getEmployee());
+
+        Schedule candidate = new Schedule(
+                existing.getWorkplaceId(),
+                existing.getWorkDate(),
+                existing.getStartTime(),
+                updated.getEndTime(),
+                updated.getEmployee()
+        );
+
+        checkConflict(candidate, id);
+
+        existing.setEndTime(candidate.getEndTime());
+        existing.setEmployee(candidate.getEmployee());
+
         return repository.save(existing);
     }
 
     @Transactional
     public void delete(ScheduleKey id) {
-        if (!repository.existsById(id))
-            throw new NoSuchElementException("Schedule: объект не найден");
+
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "Невозможно удалить смену: смена не найдена"
+            );
+        }
+
         repository.deleteById(id);
+    }
+
+    private void checkConflict(
+            Schedule item, ScheduleKey excludedKey) {
+
+        List<Schedule> schedules =
+                repository.findByKeyWorkDate(item.getWorkDate());
+
+        for (Schedule existing : schedules) {
+
+            if (existing.getKey().equals(excludedKey)) {
+                continue;
+            }
+
+            boolean overlap =
+                    item.getStartTime().isBefore(existing.getEndTime())
+                            && item.getEndTime().isAfter(existing.getStartTime());
+
+            if (!overlap) {
+                continue;
+            }
+
+            if (item.getWorkplaceId()
+                    .equals(existing.getWorkplaceId())) {
+
+                throw new ScheduleConflictException(
+                        "Рабочее место " + item.getWorkplaceId()
+                                + " уже занято с "
+                                + existing.getStartTime()
+                                + " до " + existing.getEndTime()
+                );
+            }
+
+            if (item.getEmployee().getEmployeeNumber()
+                    .equals(existing.getEmployee().getEmployeeNumber())) {
+
+                throw new ScheduleConflictException(
+                        "Сотрудник уже работает в другой смене с "
+                                + existing.getStartTime()
+                                + " до " + existing.getEndTime()
+                );
+            }
+        }
     }
 }

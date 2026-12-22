@@ -1,8 +1,12 @@
-
 package com.example.beautysalon.service;
 
 import com.example.beautysalon.model.Service;
 import com.example.beautysalon.repository.ServiceRepository;
+
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.ResourceNotFoundException;
+import com.example.beautysalon.exception.ResourceAlreadyExistsException;
+
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +33,18 @@ public class ServiceService {
             String category,
             BigDecimal maxPrice,
             Integer maxDuration) {
+
+        if (maxPrice != null && maxPrice.signum() < 0) {
+            throw new InvalidDataException(
+                    "Максимальная стоимость не может быть отрицательной"
+            );
+        }
+
+        if (maxDuration != null && maxDuration <= 0) {
+            throw new InvalidDataException(
+                    "Максимальная длительность должна быть положительной"
+            );
+        }
 
         Specification<Service> specification =
                 (root, query, cb) -> cb.conjunction();
@@ -70,16 +86,25 @@ public class ServiceService {
 
     @Transactional(readOnly = true)
     public Service findById(String name) {
+
         return repository.findById(name)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Услуга не найдена: " + name
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Услуга с названием " + name + " не найдена"
                 ));
     }
 
     public Service create(Service service) {
+
+        if (service == null) {
+            throw new InvalidDataException(
+                    "Не переданы данные услуги"
+            );
+        }
+
         if (repository.existsById(service.getName())) {
-            throw new IllegalArgumentException(
-                    "Услуга с таким названием уже существует"
+            throw new ResourceAlreadyExistsException(
+                    "Услуга с названием " + service.getName()
+                            + " уже существует"
             );
         }
 
@@ -87,6 +112,13 @@ public class ServiceService {
     }
 
     public Service update(String name, Service updatedService) {
+
+        if (updatedService == null) {
+            throw new InvalidDataException(
+                    "Не переданы новые данные услуги"
+            );
+        }
+
         Service existing = findById(name);
 
         existing.setCategory(updatedService.getCategory());

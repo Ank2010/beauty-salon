@@ -1,11 +1,14 @@
 package com.example.beautysalon.controller;
+
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.ResourceNotFoundException;
+
 import com.example.beautysalon.dto.PaymentDto;
 import com.example.beautysalon.service.PaymentService;
 import com.example.beautysalon.model.*;
 import com.example.beautysalon.repository.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @RestController
@@ -43,7 +46,16 @@ public class PaymentController {
         service.delete(id);
     }
     private Appointment appointment(Integer id) {
-        if (id == null) throw new IllegalArgumentException("appointmentId обязателен");
-        return appointments.findById(id).orElseThrow(() -> new java.util.NoSuchElementException("Запись не найдена: " + id));
+
+        if (id == null) {
+            throw new InvalidDataException(
+                    "ID записи клиента обязателен"
+            );
+        }
+
+        return appointments.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Запись с ID " + id + " не найдена"
+                ));
     }
 }

@@ -1,6 +1,8 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -71,9 +73,16 @@ public class Schedule {
     }
 
     public void setEndTime(LocalTime endTime) {
-        if (endTime == null || !endTime.isAfter(getStartTime())) {
-            throw new IllegalArgumentException(
-                    "Конец смены должен быть позже начала"
+
+        if (endTime == null) {
+            throw new InvalidDataException(
+                    "Время окончания смены обязательно"
+            );
+        }
+
+        if (!endTime.isAfter(getStartTime())) {
+            throw new InvalidDataException(
+                    "Время окончания смены должно быть позже времени начала"
             );
         }
 
@@ -81,9 +90,10 @@ public class Schedule {
     }
 
     public void setEmployee(Employee employee) {
+
         if (employee == null) {
-            throw new IllegalArgumentException(
-                    "Сотрудник обязателен"
+            throw new InvalidDataException(
+                    "Необходимо указать сотрудника для рабочей смены"
             );
         }
 

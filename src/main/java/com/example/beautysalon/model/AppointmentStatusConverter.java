@@ -1,5 +1,6 @@
-
 package com.example.beautysalon.model;
+
+import com.example.beautysalon.exception.DataConversionException;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -15,6 +16,7 @@ public class AppointmentStatusConverter
 
     @Override
     public AppointmentStatus convertToEntityAttribute(String value) {
+
         if (value == null) {
             return null;
         }
@@ -25,9 +27,8 @@ public class AppointmentStatusConverter
             }
         }
 
-        throw new IllegalArgumentException(
+        throw new DataConversionException(
                 "Неизвестный статус записи: " + value
         );
     }
 }
-

@@ -1,6 +1,8 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
@@ -29,11 +31,21 @@ public class ScheduleKey implements Serializable {
                        LocalDate workDate,
                        LocalTime startTime) {
 
-        if (workplaceId == null
-                || workDate == null
-                || startTime == null) {
-            throw new IllegalArgumentException(
-                    "Все части ключа расписания обязательны"
+        if (workplaceId == null || workplaceId <= 0) {
+            throw new InvalidDataException(
+                    "Номер рабочего места должен быть положительным"
+            );
+        }
+
+        if (workDate == null) {
+            throw new InvalidDataException(
+                    "Дата рабочей смены обязательна"
+            );
+        }
+
+        if (startTime == null) {
+            throw new InvalidDataException(
+                    "Время начала смены обязательно"
             );
         }
 

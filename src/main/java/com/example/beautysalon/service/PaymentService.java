@@ -2,14 +2,17 @@ package com.example.beautysalon.service;
 
 import com.example.beautysalon.model.Payment;
 import com.example.beautysalon.repository.PaymentRepository;
+import com.example.beautysalon.exception.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 @Transactional(readOnly = true)
 public class PaymentService {
+
     private final PaymentRepository repository;
 
     public PaymentService(PaymentRepository repository) {
@@ -21,32 +24,86 @@ public class PaymentService {
     }
 
     public Payment findById(Integer id) {
+
         return repository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Payment: объект не найден"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Оплата с ID " + id + " не найдена"
+                ));
     }
 
     @Transactional
     public Payment create(Payment item) {
-        if (item == null) throw new IllegalArgumentException("Объект обязателен");
-        if (repository.existsById(item.getId()))
-            throw new IllegalArgumentException("Объект с таким ключом уже существует");
+
+        if (item == null) {
+            throw new InvalidDataException(
+                    "Не переданы данные оплаты"
+            );
+        }
+
+        if (repository.existsById(item.getId())) {
+            throw new ResourceAlreadyExistsException(
+                    "Оплата с ID " + item.getId()
+                            + " уже существует"
+            );
+        }
+
+        if (repository.existsByAppointmentId(
+                item.getAppointment().getId())) {
+
+            throw new PaymentAlreadyExistsException(
+                    "Для записи с ID "
+                            + item.getAppointment().getId()
+                            + " уже существует оплата"
+            );
+        }
+
         return repository.save(item);
     }
 
     @Transactional
     public Payment update(Integer id, Payment updated) {
-        if (updated == null) throw new IllegalArgumentException("Объект обязателен");
+
+        if (updated == null) {
+            throw new InvalidDataException(
+                    "Не переданы новые данные оплаты"
+            );
+        }
+
         Payment existing = findById(id);
+
+        if (repository.existsByAppointmentIdAndIdNot(
+                updated.getAppointment().getId(), id)) {
+
+            throw new PaymentAlreadyExistsException(
+                    "Для записи с ID "
+                            + updated.getAppointment().getId()
+                            + " уже существует другая оплата"
+            );
+        }
+
         existing.setAmount(updated.getAmount());
-        existing.updatePaymentDetails(updated.getPaymentDate(), updated.getPaymentMethod(), updated.getPaymentStatus());
+
+        existing.updatePaymentDetails(
+                updated.getPaymentDate(),
+                updated.getPaymentMethod(),
+                updated.getPaymentStatus()
+        );
+
         existing.setAppointment(updated.getAppointment());
+
         return repository.save(existing);
     }
 
     @Transactional
     public void delete(Integer id) {
-        if (!repository.existsById(id))
-            throw new NoSuchElementException("Payment: объект не найден");
+
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "Невозможно удалить оплату с ID "
+                            + id + ": оплата не найдена"
+            );
+        }
+
         repository.deleteById(id);
     }
 }

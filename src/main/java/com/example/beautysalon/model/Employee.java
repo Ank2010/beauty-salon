@@ -1,6 +1,7 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
@@ -46,7 +47,7 @@ public class Employee extends User {
                 phone, UserRole.EMPLOYEE);
 
         if (employeeNumber == null || employeeNumber <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Табельный номер должен быть положительным"
             );
         }
@@ -93,28 +94,37 @@ public class Employee extends User {
 
     public void setSpecialization(String specialization) {
         if (specialization == null || specialization.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Специализация обязательна"
             );
         }
+
+        if (specialization.trim().length() > 50) {
+            throw new InvalidDataException(
+                    "Специализация не должна превышать 50 символов"
+            );
+        }
+
         this.specialization = specialization.trim();
     }
 
     public void setHireDate(LocalDate hireDate) {
         if (hireDate == null) {
-            throw new IllegalArgumentException(
-                    "Дата приёма обязательна"
+            throw new InvalidDataException(
+                    "Дата приёма на работу обязательна"
             );
         }
+
         this.hireDate = hireDate;
     }
 
     public void setStatus(EmployeeStatus status) {
         if (status == null) {
-            throw new IllegalArgumentException(
-                    "Статус обязателен"
+            throw new InvalidDataException(
+                    "Статус сотрудника обязателен"
             );
         }
+
         this.status = status;
     }
 }

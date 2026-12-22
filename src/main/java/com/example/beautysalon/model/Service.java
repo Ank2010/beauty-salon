@@ -1,5 +1,6 @@
-
 package com.example.beautysalon.model;
+
+import com.example.beautysalon.exception.InvalidDataException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,8 +39,14 @@ public class Service {
                    BigDecimal price) {
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Название услуги обязательно"
+            );
+        }
+
+        if (name.trim().length() > 50) {
+            throw new InvalidDataException(
+                    "Название услуги не должно превышать 50 символов"
             );
         }
 
@@ -75,29 +82,59 @@ public class Service {
     }
 
     public void setCategory(String category) {
+
         if (category == null || category.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Категория услуги обязательна"
             );
         }
+
+        if (category.trim().length() > 30) {
+            throw new InvalidDataException(
+                    "Категория не должна превышать 30 символов"
+            );
+        }
+
         this.category = category.trim();
     }
 
     public void setDuration(Integer duration) {
+
         if (duration == null || duration <= 0) {
-            throw new IllegalArgumentException(
-                    "Длительность должна быть положительной"
+            throw new InvalidDataException(
+                    "Длительность услуги должна быть положительной"
             );
         }
+
         this.duration = duration;
     }
 
     public void setPrice(BigDecimal price) {
-        if (price == null || price.signum() < 0) {
-            throw new IllegalArgumentException(
-                    "Стоимость не может быть отрицательной"
+
+        if (price == null) {
+            throw new InvalidDataException(
+                    "Стоимость услуги обязательна"
             );
         }
+
+        if (price.signum() < 0) {
+            throw new InvalidDataException(
+                    "Стоимость услуги не может быть отрицательной"
+            );
+        }
+
+        if (price.compareTo(new BigDecimal("99999999.99")) > 0) {
+            throw new InvalidDataException(
+                    "Стоимость услуги не должна превышать 99999999.99"
+            );
+        }
+
+        if (price.stripTrailingZeros().scale() > 2) {
+            throw new InvalidDataException(
+                    "Стоимость должна содержать не более двух знаков после запятой"
+            );
+        }
+
         this.price = price;
     }
 }

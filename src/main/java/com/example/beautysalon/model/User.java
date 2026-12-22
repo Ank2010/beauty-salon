@@ -1,6 +1,7 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
@@ -38,7 +39,7 @@ public abstract class User {
         setPhone(phone);
 
         if (role == null) {
-            throw new IllegalArgumentException("Роль обязательна");
+            throw new InvalidDataException("Роль пользователя обязательна");
         }
 
         this.role = role;
@@ -46,10 +47,17 @@ public abstract class User {
 
     private static String required(String value, String field) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     field + " не может быть пустым"
             );
         }
+
+        if (value.trim().length() > 30) {
+            throw new InvalidDataException(
+                    field + ": максимальная длина — 30 символов"
+            );
+        }
+
         return value.trim();
     }
 
@@ -88,6 +96,12 @@ public abstract class User {
     }
 
     public void setPatronymic(String patronymic) {
+        if (patronymic != null && patronymic.trim().length() > 30) {
+            throw new InvalidDataException(
+                    "Отчество не должно превышать 30 символов"
+            );
+        }
+
         this.patronymic = patronymic == null
                 || patronymic.isBlank()
                 ? null : patronymic.trim();
@@ -95,10 +109,11 @@ public abstract class User {
 
     public void setPhone(String phone) {
         if (phone == null || !phone.matches("\\+7[0-9]{10}")) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Телефон должен иметь вид +7XXXXXXXXXX"
             );
         }
+
         this.phone = phone;
     }
 

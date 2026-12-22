@@ -1,6 +1,9 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.InvalidPaymentDetailsException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -58,8 +61,8 @@ public class Payment {
                    Appointment appointment) {
 
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "ID оплаты обязателен"
+            throw new InvalidDataException(
+                    "ID оплаты должен быть положительным"
             );
         }
 
@@ -96,20 +99,42 @@ public class Payment {
     }
 
     public void setAmount(BigDecimal amount) {
-        if (amount == null || amount.signum() < 0) {
-            throw new IllegalArgumentException(
-                    "Сумма не может быть отрицательной"
+
+        if (amount == null) {
+            throw new InvalidDataException(
+                    "Сумма оплаты обязательна"
             );
         }
+
+        if (amount.signum() < 0) {
+            throw new InvalidDataException(
+                    "Сумма оплаты не может быть отрицательной"
+            );
+        }
+
+        if (amount.compareTo(new BigDecimal("99999999.99")) > 0) {
+            throw new InvalidDataException(
+                    "Сумма оплаты не должна превышать 99999999.99"
+            );
+        }
+
+        if (amount.stripTrailingZeros().scale() > 2) {
+            throw new InvalidDataException(
+                    "Сумма должна содержать не более двух знаков после запятой"
+            );
+        }
+
         this.amount = amount;
     }
 
     public void setAppointment(Appointment appointment) {
+
         if (appointment == null) {
-            throw new IllegalArgumentException(
-                    "Запись обязательна"
+            throw new InvalidDataException(
+                    "Необходимо указать запись клиента"
             );
         }
+
         this.appointment = appointment;
     }
 
@@ -119,20 +144,25 @@ public class Payment {
             PaymentStatus status) {
 
         if (status == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Статус оплаты обязателен"
             );
         }
 
         if (status == PaymentStatus.UNPAID) {
+
             if (date != null || method != null) {
-                throw new IllegalArgumentException(
-                        "Для неоплаченной записи дата и способ должны быть пустыми"
+                throw new InvalidPaymentDetailsException(
+                        "Для неоплаченной записи дата и способ "
+                                + "оплаты должны быть пустыми"
                 );
             }
+
         } else if (date == null || method == null) {
-            throw new IllegalArgumentException(
-                    "Для оплаты или возврата нужны дата и способ"
+
+            throw new InvalidPaymentDetailsException(
+                    "Для оплаты или возврата необходимо "
+                            + "указать дату и способ оплаты"
             );
         }
 

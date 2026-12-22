@@ -1,5 +1,8 @@
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.AppointmentOutsideShiftException;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnTransformer;
 
@@ -75,7 +78,7 @@ public class Appointment {
                        Service service, Schedule schedule) {
 
         if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "ID записи обязателен"
             );
         }
@@ -135,15 +138,17 @@ public class Appointment {
     }
 
     public void setAppointmentDate(LocalDate appointmentDate) {
+
         if (appointmentDate == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Дата записи обязательна"
             );
         }
 
         if (schedule != null &&
                 !schedule.getWorkDate().equals(appointmentDate)) {
-            throw new IllegalArgumentException(
+
+            throw new AppointmentOutsideShiftException(
                     "Дата записи не совпадает с датой смены"
             );
         }
@@ -153,7 +158,7 @@ public class Appointment {
 
     public void setAppointmentTime(LocalTime appointmentTime) {
         if (appointmentTime == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Время записи обязательно"
             );
         }
@@ -166,7 +171,7 @@ public class Appointment {
 
     public void setStatus(AppointmentStatus status) {
         if (status == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Статус записи обязателен"
             );
         }
@@ -175,7 +180,7 @@ public class Appointment {
 
     public void setClient(Client client) {
         if (client == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Клиент обязателен"
             );
         }
@@ -184,16 +189,34 @@ public class Appointment {
 
     public void setService(Service service) {
         if (service == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Услуга обязательна"
             );
         }
         this.service = service;
     }
 
-    public void changeScheduleAndDate(LocalDate date, Schedule newSchedule) {
-        if (date == null || newSchedule == null || !date.equals(newSchedule.getWorkDate()))
-            throw new IllegalArgumentException("Дата записи не совпадает с датой смены");
+    public void changeScheduleAndDate(
+            LocalDate date, Schedule newSchedule) {
+
+        if (date == null) {
+            throw new InvalidDataException(
+                    "Дата записи обязательна"
+            );
+        }
+
+        if (newSchedule == null) {
+            throw new InvalidDataException(
+                    "Рабочая смена обязательна"
+            );
+        }
+
+        if (!date.equals(newSchedule.getWorkDate())) {
+            throw new AppointmentOutsideShiftException(
+                    "Дата записи не совпадает с датой смены"
+            );
+        }
+
         this.appointmentDate = date;
         this.schedule = newSchedule;
         this.workplaceId = newSchedule.getWorkplaceId();
@@ -201,14 +224,15 @@ public class Appointment {
     }
 
     public void setSchedule(Schedule schedule) {
+
         if (schedule == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Смена обязательна"
             );
         }
 
         if (!schedule.getWorkDate().equals(appointmentDate)) {
-            throw new IllegalArgumentException(
+            throw new AppointmentOutsideShiftException(
                     "Дата записи не совпадает с датой смены"
             );
         }

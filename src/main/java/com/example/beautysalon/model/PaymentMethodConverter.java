@@ -1,6 +1,7 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.DataConversionException;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
@@ -25,7 +26,7 @@ public class PaymentMethodConverter
             }
         }
 
-        throw new IllegalArgumentException(
+        throw new DataConversionException(
                 "Неизвестный способ оплаты: " + value
         );
     }

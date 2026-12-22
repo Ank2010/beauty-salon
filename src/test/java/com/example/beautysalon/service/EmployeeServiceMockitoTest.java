@@ -1,5 +1,7 @@
 package com.example.beautysalon.service;
 
+import com.example.beautysalon.exception.ResourceAlreadyExistsException;
+
 import com.example.beautysalon.model.*;
 import com.example.beautysalon.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +61,7 @@ class EmployeeServiceMockitoTest {
     void createRejectsDuplicateKey() {
         Employee item = sample();
         when(repository.existsById(item.getEmployeeNumber())).thenReturn(true);
-        assertThrows(IllegalArgumentException.class, () -> service.create(item));
+        assertThrows(ResourceAlreadyExistsException.class, () -> service.create(item));
         verify(repository, never()).save(any());
     }
 }

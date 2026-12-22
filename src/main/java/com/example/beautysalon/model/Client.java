@@ -1,6 +1,7 @@
 
 package com.example.beautysalon.model;
 
+import com.example.beautysalon.exception.InvalidDataException;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
@@ -62,16 +63,23 @@ public class Client extends User {
     }
 
     public void setEmail(String email) {
+        if (email != null && email.trim().length() > 100) {
+            throw new InvalidDataException(
+                    "Email не должен превышать 100 символов"
+            );
+        }
+
         this.email = email == null || email.isBlank()
                 ? null : email.trim();
     }
 
     public void setRegistrationDate(LocalDate registrationDate) {
         if (registrationDate == null) {
-            throw new IllegalArgumentException(
-                    "Дата регистрации обязательна"
+            throw new InvalidDataException(
+                    "Дата регистрации клиента обязательна"
             );
         }
+
         this.registrationDate = registrationDate;
     }
 }

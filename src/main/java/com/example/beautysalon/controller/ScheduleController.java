@@ -1,4 +1,8 @@
 package com.example.beautysalon.controller;
+
+import com.example.beautysalon.exception.InvalidDataException;
+import com.example.beautysalon.exception.ResourceNotFoundException;
+
 import com.example.beautysalon.dto.ScheduleDto;
 import com.example.beautysalon.service.ScheduleService;
 import com.example.beautysalon.model.*;
@@ -43,7 +47,17 @@ public class ScheduleController {
         service.delete(new ScheduleKey(workplaceId, workDate, startTime));
     }
     private Employee employee(Integer id) {
-        if (id == null) throw new IllegalArgumentException("employeeNumber обязателен");
-        return employees.findById(id).orElseThrow(() -> new java.util.NoSuchElementException("Сотрудник не найден: " + id));
+
+        if (id == null) {
+            throw new InvalidDataException(
+                    "Табельный номер сотрудника обязателен"
+            );
+        }
+
+        return employees.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Сотрудник с табельным номером "
+                                + id + " не найден"
+                ));
     }
 }
